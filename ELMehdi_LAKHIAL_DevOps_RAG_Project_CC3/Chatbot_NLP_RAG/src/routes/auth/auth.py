@@ -9,8 +9,8 @@ from .schema import LoginRequest, LoginResponse
 
 router_auth = APIRouter(prefix="/auth", tags=["auth"])
 
-SECRET_KEY = os.getenv("JWT_SECRET", "SUPER_SECRET_KEY")
-ALGORITHM = "HS256"
+# Single source of truth for the signing secret (validated at import).
+from middlewares.auth_guard import SECRET_KEY, ALGORITHM
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
 
