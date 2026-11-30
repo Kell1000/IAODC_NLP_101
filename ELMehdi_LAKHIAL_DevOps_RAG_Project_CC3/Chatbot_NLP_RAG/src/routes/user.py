@@ -29,8 +29,17 @@ async def ensure_users_collection_and_admin(app):
     admin = await users_col.find_one({"role": "admin", "is_active": True})
 
     if admin is None:
-        admin_email = os.getenv("ADMIN_EMAIL", "lakhial@local.test").strip().lower()
-        admin_password = os.getenv("ADMIN_PASSWORD", "admin_super")
+        admin_email = os.getenv("ADMIN_EMAIL", "").strip().lower()
+        admin_password = os.getenv("ADMIN_PASSWORD", "")
+
+        # Security fix (SEC-03): never create an admin with a default or
+        # example password. Configure ADMIN_EMAIL / ADMIN_PASSWORD in src/.env.
+        weak = {"admin_super", 'admin_admin'} | {""}
+        if (not admin_email or len(admin_password) < 12
+                or admin_password in weak or admin_password.startswith("change-me")):
+            print("WARNING: bootstrap admin NOT created - set ADMIN_EMAIL and a strong "
+                  "ADMIN_PASSWORD (12+ characters, not the example value) in src/.env.")
+            return
 
         user_model = UserModel(db)
         await user_model.create_user(

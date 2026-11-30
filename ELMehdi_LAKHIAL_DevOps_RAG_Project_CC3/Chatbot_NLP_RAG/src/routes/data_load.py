@@ -99,7 +99,11 @@ async def validate_data_load(request: Request ,id_load: roles , payload: DataVal
         
         file_id = payload.file_name
         Process_controller = ProcessController(project_id=id_load)
-        file_content = Process_controller.get_content_file(file_name=file_id)
+        try:
+                file_content = Process_controller.get_content_file(file_name=file_id)
+        except ValueError:
+                return JSONResponse(content={"status": "invalid or unreadable file_name"},
+                                    status_code=status.HTTP_400_BAD_REQUEST)
         do_reset = payload.re_set
 
         project_model = await ProjectModel.instance(db_client=request.app.mongodb_client)

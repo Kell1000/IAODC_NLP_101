@@ -93,7 +93,13 @@ class ProcessController(BaseController):
 
         def get_load_file(self, file_name: str):
                 file_extension = self.get_extension(file_name=file_name)
-                file_location  = os.path.join(self.project_file_path, file_name)
+                # Security fix (SEC-04): file_name comes from the request body.
+                # Resolve it and refuse anything outside this project's folder
+                # (e.g. "../../../etc/config.json").
+                base_dir = os.path.realpath(self.project_file_path)
+                file_location = os.path.realpath(os.path.join(base_dir, file_name))
+                if os.path.commonpath([base_dir, file_location]) != base_dir:
+                        raise ValueError("Invalid file name")
 
                 loaders = {
                         extenction.TXT.value:  lambda: self._load_txt(file_location),
